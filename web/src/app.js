@@ -43,7 +43,7 @@ for (const ex of EXEMPLOS) {
 const carimbo = $("carimbo");
 carimbo.dataset.estado = "pronto";
 carimbo.setAttribute("aria-busy", "false");
-carimbo.textContent = "Simulador pronto: ajuste e classifique.";
+carimbo.textContent = "Simulador pronto.";
     registrar(ex.perfil, ex.temperatura, ex.umidade, true);
   });
   $("exemplos").append(b);
@@ -61,4 +61,4 @@ sincronizar();
 const carimbo = $("carimbo");
 carimbo.dataset.estado = "pronto";
 carimbo.setAttribute("aria-busy", "false");
-carimbo.textContent = "Simulador pronto: ajuste e classifique.";
+carimbo.textContent = "Simulador pronto.";

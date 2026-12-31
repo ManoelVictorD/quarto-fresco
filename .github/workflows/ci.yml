@@ -214,12 +214,12 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts
       - name: Gate visual com Chrome do runner
-        run: TELHA_CAPTURAS=/tmp/telha-visual node tests/visual-regression.mjs
+        run: QUARTO_CAPTURAS=/tmp/quarto-visual node tests/visual-regression.mjs
       - if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: screenshots-3-tamanhos
-          path: /tmp/telha-visual
+          path: /tmp/quarto-visual
           retention-days: 30
           if-no-files-found: ignore
   zizmor:
