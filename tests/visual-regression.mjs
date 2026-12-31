@@ -82,31 +82,6 @@ for (const [nome, largura, altura] of viewports) {
   ok(Math.abs(pronto.altura - carregando.altura) <= 2,
     `${nome}: carregando sem layout shift (altura ${carregando.altura}px para ${pronto.altura}px)`);
 
-  // Interacao real: exemplo pronto classifica e registra no historico.
-  await pagina.click("#exemplos button");
-  const resultado = await pagina.textContent("#resultado");
-  ok(/Fresco|Atenção|Quente|Perigo/.test(resultado), `${nome}: exemplo classificou (${resultado.slice(0, 80)})`);
-  const historico = await pagina.textContent("#historico");
-  ok(historico.trim().length > 0, `${nome}: historico registrou a leitura`);
-  // Erro com recuperacao: sensor sem leitura nunca vira fresco.
-  await pagina.check("#sem-leitura");
-  await pagina.click('#form-leitura button[type="submit"]');
-  const semLeitura = await pagina.textContent("#resultado");
-  ok(/Sem leitura/.test(semLeitura), `${nome}: sem leitura nao virou fresco (${semLeitura.slice(0, 80)})`);
-  await pagina.uncheck("#sem-leitura");
-
-  const overflow = await pagina.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-  if (overflow > 0) { console.error(`FALHA ${nome}: overflow horizontal de ${overflow}px`); falhas++; }
-
-  await pagina.evaluate(axeFonte);
-  const axe = await pagina.evaluate(async () => {
-    const r = await window.axe.run(document, { resultTypes: ["violations"] });
-    return r.violations.filter((v) => ["critical", "serious"].includes(v.impact)).map((v) => `${v.id} (${v.impact})`);
-  });
-  if (axe.length) { console.error(`FALHA ${nome}: axe ${axe.join(", ")}`); falhas++; }
-
-  if (mensagens.length) { console.error(`FALHA ${nome}: console nao silencioso: ${mensagens.join(" | ")}`); falhas++; }
-
   // Screenshot do viewport contra a baseline versionada (tolerancia
   // de rasterizacao entre fontes local e do runner: 8% dos pixels).
   await pagina.evaluate(() => window.scrollTo(0, 0));
@@ -132,6 +107,32 @@ for (const [nome, largura, altura] of viewports) {
       if (razao > 0.08) { console.error(`FALHA ${nome}: regressao visual acima do teto`); falhas++; }
     }
   }
+
+  // Interacao real: exemplo pronto classifica e registra no historico.
+  await pagina.click("#exemplos button");
+  const resultado = await pagina.textContent("#resultado");
+  ok(/Fresco|Atenção|Quente|Perigo/.test(resultado), `${nome}: exemplo classificou (${resultado.slice(0, 80)})`);
+  const historico = await pagina.textContent("#historico");
+  ok(historico.trim().length > 0, `${nome}: historico registrou a leitura`);
+  // Erro com recuperacao: sensor sem leitura nunca vira fresco.
+  await pagina.check("#sem-leitura");
+  await pagina.click('#form-leitura button[type="submit"]');
+  const semLeitura = await pagina.textContent("#resultado");
+  ok(/Sem leitura/.test(semLeitura), `${nome}: sem leitura nao virou fresco (${semLeitura.slice(0, 80)})`);
+  await pagina.uncheck("#sem-leitura");
+
+  const overflow = await pagina.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  if (overflow > 0) { console.error(`FALHA ${nome}: overflow horizontal de ${overflow}px`); falhas++; }
+
+  await pagina.evaluate(axeFonte);
+  const axe = await pagina.evaluate(async () => {
+    const r = await window.axe.run(document, { resultTypes: ["violations"] });
+    return r.violations.filter((v) => ["critical", "serious"].includes(v.impact)).map((v) => `${v.id} (${v.impact})`);
+  });
+  if (axe.length) { console.error(`FALHA ${nome}: axe ${axe.join(", ")}`); falhas++; }
+
+  if (mensagens.length) { console.error(`FALHA ${nome}: console nao silencioso: ${mensagens.join(" | ")}`); falhas++; }
+
   console.log(`${nome}: console ${mensagens.length} mensagens, axe critico/serio ${axe.length}, overflow ${overflow}px, carregando ${carregando.altura}px sem shift`);
   await pagina.close();
 
