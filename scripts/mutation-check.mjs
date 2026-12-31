@@ -10,8 +10,8 @@ const mutantes = [
   ["atencao do adulto 29 vira 27", "adulto: Object.freeze({ rotulo: \"Adulto\", atencao: 29, quente: 31, perigo: 33 })", "adulto: Object.freeze({ rotulo: \"Adulto\", atencao: 27, quente: 31, perigo: 33 })"],
   ["sem leitura vira fresco", 'estado: "sem-leitura", indice: null, acao: "Sensor sem leitura', 'estado: "fresco", indice: null, acao: "Sensor sem leitura'],
   ["umidade alta deixa de pesar", "const ajuste = u >= 70 ? (u - 70) * 0.08 : u <= 20 ? 0.5 : 0;", "const ajuste = 0;"],
-  ["histerese some", "if (atual.indice != null && atual.indice >= piso - margem)", "if (false)"],
-  ["faixa do sensor some", "if (t == null || u == null || t < -10 || t > 60 || u < 0 || u > 100)", "if (t == null || u == null)"],
+  ["histerese some", "if ((atual.indice !== null && atual.indice !== undefined) && atual.indice >= piso - margem)", "if (false)"],
+  ["faixa do sensor some", "if ((t === null || t === undefined) || (u === null || u === undefined) || t < -10 || t > 60 || u < 0 || u > 100)", "if ((t === null || t === undefined) || (u === null || u === undefined))"],
 ];
 
 let mortos = 0;

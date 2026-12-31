@@ -4,7 +4,7 @@ const $ = (id) => document.getElementById(id);
 const historico = [];
 function el(tag, texto, classe) {
   const node = document.createElement(tag);
-  if (texto != null) node.textContent = texto;
+  if ((texto !== null && texto !== undefined)) node.textContent = texto;
   if (classe) node.className = classe;
   return node;
 }
@@ -17,7 +17,7 @@ function registrar(perfil, temperatura, umidade, leituraOk) {
   const item = { quando: new Date().toISOString(), perfil, temperatura, umidade, indice: r.indice, estado: r.estado };
   historico.push(item);
   const caixa = $("resultado"); caixa.replaceChildren();
-  caixa.append(el("h3", `${ESTADOS[r.estado]}${r.indice != null ? ` · índice de calor ${r.indice.toLocaleString("pt-BR")} °C` : ""}`, `estado-${r.estado}`));
+  caixa.append(el("h3", `${ESTADOS[r.estado]}${(r.indice !== null && r.indice !== undefined) ? ` · índice de calor ${r.indice.toLocaleString("pt-BR")} °C` : ""}`, `estado-${r.estado}`));
   caixa.append(el("p", `${PERFIS[perfil].rotulo} · ${temperatura} °C · umidade de ${umidade}%.`));
   caixa.append(el("p", r.acao));
   const lista = $("historico"); lista.replaceChildren();

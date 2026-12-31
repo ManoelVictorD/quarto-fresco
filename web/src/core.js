@@ -21,7 +21,7 @@ function numero(valor) {
 // Indice de calor simplificado: umidade alta pesa na sensacao.
 export function indiceCalor(temperatura, umidade) {
   const t = numero(temperatura); const u = numero(umidade);
-  if (t == null || u == null) return null;
+  if ((t === null || t === undefined) || (u === null || u === undefined)) return null;
   const ajuste = u >= 70 ? (u - 70) * 0.08 : u <= 20 ? 0.5 : 0;
   return Math.round((t + ajuste) * 10) / 10;
 }
@@ -29,7 +29,7 @@ export function classificar(perfil, leitura = {}) {
   const limiares = PERFIS[perfil] ?? PERFIS.adulto;
   if (leitura.leituraOk === false) return { estado: "sem-leitura", indice: null, acao: "Sensor sem leitura: confira o aparelho, nunca presuma quarto fresco." };
   const t = numero(leitura.temperatura); const u = numero(leitura.umidade);
-  if (t == null || u == null || t < -10 || t > 60 || u < 0 || u > 100) {
+  if ((t === null || t === undefined) || (u === null || u === undefined) || t < -10 || t > 60 || u < 0 || u > 100) {
     return { estado: "sem-leitura", indice: null, acao: "Leitura fora da faixa do sensor: confira o aparelho." };
   }
   const indice = indiceCalor(t, u);
@@ -46,13 +46,13 @@ export function estadoComHisterese(anterior, perfil, leitura, margem = 0.7) {
   if (ordem.indexOf(atual.estado) >= ordem.indexOf(anterior)) return atual;
   const limiares = PERFIS[perfil] ?? PERFIS.adulto;
   const piso = { atencao: limiares.atencao, quente: limiares.quente, perigo: limiares.perigo }[anterior];
-  if (atual.indice != null && atual.indice >= piso - margem) {
+  if ((atual.indice !== null && atual.indice !== undefined) && atual.indice >= piso - margem) {
     return { ...atual, estado: anterior, acao: `Ainda em ${ESTADOS[anterior].toLowerCase()} pela histerese: ${atual.acao}` };
   }
   return atual;
 }
 export function resumirHistorico(leituras) {
-  const validas = leituras.filter((l) => numero(l.temperatura) != null);
+  const validas = leituras.filter((l) => numero(l.temperatura) !== null);
   if (!validas.length) return { total: 0, maxima: null, minima: null, alertas: 0 };
   const temps = validas.map((l) => Number(l.temperatura));
   return { total: validas.length, maxima: Math.max(...temps), minima: Math.min(...temps),
