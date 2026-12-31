@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quarto Fresco: o quarto avisa antes de esquentar demais</title>
+<meta name="description" content="ESP32 com temperatura e umidade no quarto de idoso e criança, limiar por perfil, alerta local e no celular, histórico e simulador sem hardware.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0b2e3d">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Quarto Fresco: alerta de calor no quarto">
+<meta property="og:description" content="Temperatura e umidade por perfil, com alerta antes do perigo silencioso da noite.">
+<meta property="og:url" content="https://manoelvictord.github.io/quarto-fresco/">
+<meta property="og:image" content="https://manoelvictord.github.io/quarto-fresco/screenshots/desktop.png">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="pular" href="#simulador">Pular para o simulador</a>
+<header class="topo">
+  <p class="coord">Onda de calor · umidade perto de 15% · INMET e Meteored, 18 a 21/12/2026</p>
+  <h1>Quarto <span>Fresco</span></h1>
+  <p class="subtitulo">O quarto de idoso e de criança esquenta em silêncio à noite. Um ESP32 mede temperatura e umidade, classifica pelo perfil de quem dorme ali e alerta na casa e no celular antes do perigo.</p>
+</header>
+<main class="grade">
+  <section class="painel" id="simulador" aria-labelledby="titulo-simulador">
+    <h2 id="titulo-simulador">Simulador sem hardware</h2>
+    <form id="form-leitura">
+      <label>Quem dorme no quarto
+        <select id="perfil">
+          <option value="idoso" selected>Idoso</option>
+          <option value="crianca">Criança</option>
+          <option value="adulto">Adulto</option>
+          <option value="pet">Pet</option>
+        </select>
+      </label>
+      <label>Temperatura, °C <output id="temperatura-saida" for="temperatura">29,5</output>
+        <input id="temperatura" type="range" min="15" max="40" step="0.5" value="29.5">
+      </label>
+      <label>Umidade, % <output id="umidade-saida" for="umidade">35</output>
+        <input id="umidade" type="range" min="5" max="95" step="1" value="35">
+      </label>
+      <label class="linha"><input id="sem-leitura" type="checkbox"> Simular sensor sem leitura</label>
+      <button type="submit" class="primario">Classificar e registrar</button>
+      <p id="estado-form" role="status" aria-live="polite"></p>
+    </form>
+    <div id="resultado" aria-live="polite"><p class="vazio">Ajuste temperatura e umidade e classifique. Os exemplos abaixo mostram a noite inteira em quatro cenas.</p></div>
+    <div id="exemplos" class="exemplos" role="group" aria-label="Exemplos prontos"></div>
+  </section>
+  <section class="painel" aria-labelledby="historico-titulo">
+    <h2 id="historico-titulo">Histórico da noite</h2>
+    <div id="resumo"><p class="vazio">Nenhuma leitura registrada ainda nesta demonstração.</p></div>
+    <ul id="historico" class="historico"></ul>
+    <button type="button" id="exportar-csv">Exportar histórico em CSV</button>
+    <button type="button" id="limpar">Limpar histórico</button>
+  </section>
+  <section class="painel" aria-labelledby="hardware-titulo">
+    <h2 id="hardware-titulo">O aparelho</h2>
+    <p>ESP32 com sensor de temperatura e umidade, alerta sonoro e luminoso local, aviso no celular pela rede de casa e histórico no aparelho. Firmware em <code>firmware/</code>, núcleo puro testável no host e o mesmo limiar do simulador.</p>
+    <p class="aviso">Limiares são valores de projeto ajustáveis, não norma de saúde. Sinal de mal-estar pelo calor é socorro pelo 192. Fonte: INMET e Meteored, 18 a 21/12/2026, conferido em 31/12/2026, válido para revisão até 31/03/2027.</p>
+  </section>
+</main>
+<footer class="rodape"><p>Quarto Fresco · IoT gratuito · demonstração local, sem coleta</p></footer>
+<script type="module" src="src/app.js"></script>
+</body>
+</html>

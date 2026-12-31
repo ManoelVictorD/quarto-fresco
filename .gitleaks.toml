@@ -1,0 +1,3 @@
+title = "quarto-fresco"
+[extend]
+useDefault = true
