@@ -40,6 +40,10 @@ for (const ex of EXEMPLOS) {
   b.addEventListener("click", () => {
     $("perfil").value = ex.perfil; $("temperatura").value = ex.temperatura; $("umidade").value = ex.umidade;
     $("sem-leitura").checked = false; sincronizar();
+const carimbo = $("carimbo");
+carimbo.dataset.estado = "pronto";
+carimbo.setAttribute("aria-busy", "false");
+carimbo.textContent = "Simulador pronto: ajuste e classifique.";
     registrar(ex.perfil, ex.temperatura, ex.umidade, true);
   });
   $("exemplos").append(b);
@@ -54,3 +58,7 @@ $("limpar").addEventListener("click", () => {
   $("resumo").replaceChildren(el("p", "Histórico limpo.", "vazio"));
 });
 sincronizar();
+const carimbo = $("carimbo");
+carimbo.dataset.estado = "pronto";
+carimbo.setAttribute("aria-busy", "false");
+carimbo.textContent = "Simulador pronto: ajuste e classifique.";

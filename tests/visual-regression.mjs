@@ -14,8 +14,8 @@ import { PNG } from "pngjs";
 import pixelmatch from "pixelmatch";
 
 const raiz = new URL("../web/", import.meta.url).pathname;
-const capturas = process.env.TELHA_CAPTURAS || mkdtempSync(join(tmpdir(), "telha-visual-"));
-const atualizar = process.env.TELHA_ATUALIZAR_BASELINES === "1";
+const capturas = process.env.QUARTO_CAPTURAS || mkdtempSync(join(tmpdir(), "quarto-visual-"));
+const atualizar = process.env.QUARTO_ATUALIZAR_BASELINES === "1";
 mkdirSync(capturas, { recursive: true });
 
 // Estado carregando no HTML inicial: sinal skeleton nomeado
@@ -82,22 +82,18 @@ for (const [nome, largura, altura] of viewports) {
   ok(Math.abs(pronto.altura - carregando.altura) <= 2,
     `${nome}: carregando sem layout shift (altura ${carregando.altura}px para ${pronto.altura}px)`);
 
-  // Estado vazio inicial do historico, com proxima acao no texto.
-  ok(await pagina.isVisible("#vazio-resp"), `${nome}: vazio do historico visivel no inicio`);
-
-  // Interacao real: cenario granizo forte, registrar resposta sem
-  // conferir o telhado (erro esperado na tela) e depois com.
-  await pagina.click('[data-cenario="granizo-forte"]');
-  const estado = await pagina.textContent("#estado");
-  if (!estado.includes("Granizo forte")) { console.error(`FALHA ${nome}: cenario granizo forte nao refletiu (${estado})`); falhas++; }
-  await pagina.click('#form-resposta button[type="submit"]');
-  const erroVisivel = await pagina.isVisible("#erro-resp");
-  const erroTexto = await pagina.textContent("#erro-resp");
-  ok(erroVisivel && /telhado/i.test(erroTexto), `${nome}: erro de conferir o telhado apareceu com recuperacao (${erroTexto})`);
-  await pagina.check('input[name="acao-resp"][value="conferiu-telhado"]');
-  await pagina.click('#form-resposta button[type="submit"]');
-  const sucesso = await pagina.isVisible("#sucesso-resp");
-  if (!sucesso) { console.error(`FALHA ${nome}: sucesso de resposta nao apareceu`); falhas++; }
+  // Interacao real: exemplo pronto classifica e registra no historico.
+  await pagina.click("#exemplos button");
+  const resultado = await pagina.textContent("#resultado");
+  ok(/Fresco|Atenção|Quente|Perigo/.test(resultado), `${nome}: exemplo classificou (${resultado.slice(0, 80)})`);
+  const historico = await pagina.textContent("#historico");
+  ok(historico.trim().length > 0, `${nome}: historico registrou a leitura`);
+  // Erro com recuperacao: sensor sem leitura nunca vira fresco.
+  await pagina.check("#sem-leitura");
+  await pagina.click('#form-leitura button[type="submit"]');
+  const semLeitura = await pagina.textContent("#resultado");
+  ok(/Sem leitura/.test(semLeitura), `${nome}: sem leitura nao virou fresco (${semLeitura.slice(0, 80)})`);
+  await pagina.uncheck("#sem-leitura");
 
   const overflow = await pagina.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   if (overflow > 0) { console.error(`FALHA ${nome}: overflow horizontal de ${overflow}px`); falhas++; }
@@ -139,18 +135,17 @@ for (const [nome, largura, altura] of viewports) {
   console.log(`${nome}: console ${mensagens.length} mensagens, axe critico/serio ${axe.length}, overflow ${overflow}px, carregando ${carregando.altura}px sem shift`);
   await pagina.close();
 
-  // Estado vazio da escuta em pagina limpa: limpar os bens
-  // mostra o vazio com a proxima acao e desabilita registrar.
+  // Estado vazio: limpar o historico mostra o vazio com proxima acao.
   const paginaVazio = await navegador.newPage({ viewport: { width: largura, height: altura } });
   await paginaVazio.goto(url, { waitUntil: "networkidle" });
-  await paginaVazio.click("#limpar-bens");
+  await paginaVazio.click("#exemplos button");
+  await paginaVazio.click("#limpar");
   const vazio = await paginaVazio.evaluate(() => ({
-    visivel: !document.getElementById("vazio-bens").hidden,
-    texto: document.getElementById("vazio-bens").textContent,
-    registrarDesabilitado: document.querySelector('#form-resposta button[type="submit"]').disabled,
+    texto: document.getElementById("resumo").textContent,
+    historicoVazio: document.getElementById("historico").children.length === 0,
   }));
-  ok(vazio.visivel && /adicione/i.test(vazio.texto) && vazio.registrarDesabilitado,
-    `${nome}: vazio da escuta com proxima acao (${JSON.stringify(vazio)})`);
+  ok(/Histórico limpo/.test(vazio.texto) && vazio.historicoVazio,
+    `${nome}: vazio do historico com proxima acao (${JSON.stringify(vazio)})`);
   await paginaVazio.close();
 }
 
