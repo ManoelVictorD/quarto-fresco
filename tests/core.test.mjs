@@ -55,3 +55,7 @@ test("ramos de borda da histerese, historico e csv", () => {
   assert.match(gerarCsv([{ quando: "t", perfil: "idoso", temperatura: 31, umidade: 40, estado: 'a"b' }]), /"a""b"/);
   assert.match(gerarCsv([{ quando: "t", perfil: "idoso", temperatura: 31, umidade: 40, indice: 31, estado: null }]), /31;""\n$/);
 });
+test("adulto tem limiar de atencao mais alto que idoso", () => {
+  assert.equal(classificar("adulto", { temperatura: 28.5, umidade: 50 }).estado, "fresco");
+  assert.equal(classificar("idoso", { temperatura: 28.5, umidade: 50 }).estado, "atencao");
+});

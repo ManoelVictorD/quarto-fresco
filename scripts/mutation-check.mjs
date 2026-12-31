@@ -6,15 +6,12 @@ import { readFileSync, writeFileSync } from "node:fs";
 const caminho = new URL("../web/src/core.js", import.meta.url);
 const original = readFileSync(caminho, "utf8");
 const mutantes = [
-  ["suspeito do carro 45 vira 50", "suspeito: 45, granizo: 60, forte: 78", "suspeito: 50, granizo: 60, forte: 78"],
-  ["granizo do carro 60 vira 65", "suspeito: 45, granizo: 60, forte: 78", "suspeito: 45, granizo: 65, forte: 78"],
-  ["forte do carro 78 vira 83", "suspeito: 45, granizo: 60, forte: 78", "suspeito: 45, granizo: 60, forte: 83"],
-  ["granizo forte estrito", "amplitude >= limiares.forte && repetido", "amplitude > limiares.forte && repetido"],
-  ["repeticao deixa de ser exigida", "const repetido = impactos >= limiares.impactosMinimos;", "const repetido = true;"],
-  ["sem leitura vira seco", 'estado: "sem-leitura"', 'estado: "seco"'],
-  ["conferir o telhado deixa de ser obrigatorio", 'if (!acoes.includes("conferiu-telhado"))', "if (false)"],
-  ["banda de falha some", 'if (limitado <= 300) return "falha";', 'if (limitado <= 30) return "falha";'],
-  ["histerese some", "if (atual.amplitude >= limiarDoAnterior - margemOk)", "if (false)"],
+  ["perigo do idoso 32 vira 34", "idoso: Object.freeze({ rotulo: \"Idoso\", atencao: 28, quente: 30, perigo: 32 })", "idoso: Object.freeze({ rotulo: \"Idoso\", atencao: 28, quente: 30, perigo: 34 })"],
+  ["atencao do adulto 29 vira 27", "adulto: Object.freeze({ rotulo: \"Adulto\", atencao: 29, quente: 31, perigo: 33 })", "adulto: Object.freeze({ rotulo: \"Adulto\", atencao: 27, quente: 31, perigo: 33 })"],
+  ["sem leitura vira fresco", 'estado: "sem-leitura", indice: null, acao: "Sensor sem leitura', 'estado: "fresco", indice: null, acao: "Sensor sem leitura'],
+  ["umidade alta deixa de pesar", "const ajuste = u >= 70 ? (u - 70) * 0.08 : u <= 20 ? 0.5 : 0;", "const ajuste = 0;"],
+  ["histerese some", "if (atual.indice != null && atual.indice >= piso - margem)", "if (false)"],
+  ["faixa do sensor some", "if (t == null || u == null || t < -10 || t > 60 || u < 0 || u > 100)", "if (t == null || u == null)"],
 ];
 
 let mortos = 0;
