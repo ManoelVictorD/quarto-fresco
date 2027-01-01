@@ -1,65 +1,67 @@
-# Telha que Avisa: quando a pedra bate
+# Runbook do quarto-fresco: calor, umidade e noite segura
 
-Tempestade cobre milhares de municípios no alerta oficial; o granizo
-que amassa o carro é o que bate neste telhado, agora. O aparelho é um
-ESP32 com sensor de impacto sob a telha e sensor de chuva ao lado:
-amplitude da pancada cruzada com repetição de impactos fortes separa
-chuva grossa de pedra, e o aviso precisa sair no começo da queda, a
-tempo de recolher o carro e cobrir a placa solar. Impacto forte
-isolado não vira alerta, porque galho e bola também batem.
+Este runbook é do sensor de temperatura e umidade no quarto de
+idoso, criança, adulto ou pet. O ESP32 calcula o índice de calor,
+classifica fresco, atenção, quente, perigo ou sem leitura pelo
+perfil de quem dorme ali, acende LED, toca buzzer e avisa no celular
+pela rede local. Limiar do idoso: atenção a 28, quente a 30 e perigo
+a 32 de índice, com histerese para não oscilar na borda. O simulador
+em `web/` usa o mesmo núcleo de `web/src/core.js`.
 
-## Diagnóstico no telhado e na bancada
+## Subida e publicação
 
-Alerta em chuva comum, sem pedra: limiar de amplitude baixo demais
-para aquela telha ou sensor mal colado vibrando com a água. Confira a
-maior amplitude guardada na NVS e os contadores antes de ajustar; o
-núcleo em `firmware/src/telha.cpp` avalia impactos da janela de 10
-segundos a cada 500 ms, com histerese de 6 pontos. Silêncio durante
-granizo de verdade é o defeito oposto: sensor descolado, cabo
-rompido ou alimentação caída. Sem leitura, o comportamento correto é
-alertar a falha, nunca fingir céu limpo. A ligação física está em
-`docs/ligacao.md` e o provisionamento em
-`docs/PROVISIONAMENTO-ESP09.md`.
-
-Token de rede fora do formato é recusado antes da comparação, por
-tamanho e alfabeto fechado: recusa de reconhecer ou silenciar sem
-token válido é a trava de segurança operando, não defeito. Sem Wi-Fi,
-o aviso local segue offline, porque granizo não espera roteador.
-
-## Simulador e paridade
-
-A página pública simula o mesmo núcleo que roda no aparelho. Se o
-simulador classifica como granizo o que o firmware chama de chuva, a
-paridade quebrou: `npm test` exercita a lógica compartilhada e
-`pio test -e native` roda os testes Unity do núcleo em host. Subida
-com divergência entre os dois lados está proibida neste projeto.
-
-## Gravar, subir e voltar
-
-Firmware novo: `pio run -e esp32dev` compila,
-`pio run -e esp32dev -t upload` grava por cabo. A sequência de versão
-persistida recusa imagem mais antiga pelo anti-rollback de
-`firmware/src/esp09_guard.h`; voltar significa gravar a imagem
-anterior aceita ou publicar correção com sequência maior, jamais
-forçar downgrade. A NVS mantém maior amplitude e contadores entre
-gravações, e é esse histórico que permite julgar se o ajuste de
-limiar melhorou. Simulador: merge na main, `pages.yml` republica, e a
-conferência é rodar os cenários de chuva forte e de pedra na tela.
-Rollback da página é reverter o commit; do aparelho, o caminho por
-cabo acima, detalhado em `docs/ROLLBACK.md`.
+Simulador: merge na main dispara `pages.yml`, que empacota `web/`
+com `.well-known/security.txt`. Antes de subir, rode `npm test`,
+`npm run coverage`, `npm run mutation` e o gate visual de
+`tests/visual-regression.mjs`. Firmware: `pio test -e native` prova o
+núcleo no host e `pio run -e esp32dev` compila o aparelho, dentro de
+`firmware/`. Sem `secrets.h` o aparelho nasce offline, sem
+credencial padrão: LED e buzzer funcionam, rede local e webhook só
+com o arquivo do dono. Trocar o perfil de quem dorme no quarto é
+configuração do aparelho, não edição de limiar no código.
 
 ## Saúde acompanhada
 
-Aparelho: watchdog de 30 segundos, avaliação contínua e alerta local
-sem depender de rede, conforme `docs/SLO.md`. Página: `uptime.yml`
-horário com orçamento de erro de 1% ao mês. Contexto de alerta com
-frescor vencido reprova o CI até atualizar a fonte ou retirar o
-texto, para o painel não prometer cobertura que não tem.
+Página: `uptime.yml` de hora em hora confere o simulador publicado
+e abre issue de alerta se cair. Aparelho: watchdog de 30 segundos,
+avaliação a cada 5 segundos e estado sem leitura com buzzer quando o
+sensor morre, nunca fingindo quarto fresco. Histórico da noite no
+simulador mostra máxima, alertas e reconhecimentos; o botão de
+reconhecimento silencia o buzzer por 30 minutos e registra o toque.
+Umidade abaixo de 20 por cento entra como ar seco na ação sugerida,
+com água ao alcance e umidificador ou pano úmido.
 
-## Escalação: quem chamar quando a pedra cai
+## Diagnóstico de sintomas do quarto
 
-Responsável: Manoel Victor Duarte. Relato de campo que ajuda traz
-tipo de telha, posição do sensor, maior amplitude registrada e o que
-caiu de verdade no telhado. Sem esses quatro itens, ajuste de limiar
-é adivinhação. Segurança do aparelho pelo canal privado do
-`SECURITY.md`.
+Alerta de perigo com quarto aparentemente fresco: sensor encostado
+em parede que pegou sol, perto de lâmpada ou com umidade alta
+pesando no índice; confira a leitura bruta e a posição do sensor
+longe da cama e da janela. Silêncio em noite quente: sensor fora da
+faixa vira sem leitura e precisa buzinar; se não buzina, confira
+alimentação, cabo dos pinos de leitura e o motivo do reinício no
+serial. Oscilação entre atenção e quente a cada minuto: histerese
+de 0,7 deveria segurar a borda, leitura saltando indica sensor
+solto ou fonte ruidosa. Webhook não chega no celular: token da rede
+local recusado ou endereço fora da rede privada, o aviso local segue
+funcionando offline. Pessoa passando mal é socorro pelo 192, o
+aparelho avisa, não trata.
+
+## Rollback do simulador e do firmware
+
+Simulador: reverta o commit na main e o `pages.yml` republica a
+versão anterior com as baselines visuais do mesmo commit. Firmware:
+a sequência de versão persistida recusa imagem mais antiga; voltar é
+gravar por cabo a imagem anterior aceita ou publicar correção com
+sequência maior, nunca forçar downgrade. Histórico e maior
+temperatura ficam na memória do aparelho entre gravações, para
+julgar se o ajuste de posição do sensor melhorou a noite seguinte.
+Limiar alterado sem registrar perfil e motivo reprova na revisão.
+
+## Escalação e relato que ajuda
+
+Responsável: Manoel Victor Duarte. Relato útil traz perfil de quem
+dorme no quarto, temperatura e umidade lidas, estado mostrado,
+horário do alerta, se o botão reconheceu e o que foi feito para
+resfriar. Segurança do repositório pelo canal privado do
+`SECURITY.md`. Emergência de saúde é pelo 192, emergência elétrica
+do ar-condicionado é com eletricista, não com este projeto.

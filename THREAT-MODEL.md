@@ -12,3 +12,4 @@ A confiança do alerta, o token da rede local e o histórico de temperatura do q
 - **Canário:** URL abaixo nunca acessada pelo projeto.
 
 - **Canary token (A49) plantado em 31/12/2026:** https://vo2vgosyrum9vbpy2frsfrkq9.canarytokens.com/
+- **Matriz A65:** camadas de teste em `docs/MATRIZ-TESTES.md`, com limiares por perfil, histerese e sem leitura provados em unidade, mutação e gate visual.

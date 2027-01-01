@@ -25,3 +25,12 @@ npm test
 - **Canary token (A49) plantado em 31/12/2026:** https://vo2vgosyrum9vbpy2frsfrkq9.canarytokens.com/
 
 Licença MIT. Autor: Manoel Victor Duarte.
+
+## Matriz A65 de camadas de teste
+
+A matriz de camadas de teste do quarto está em
+`docs/MATRIZ-TESTES.md`: unidade do núcleo de temperatura e umidade,
+Unity no host, cobertura com threshold, mutação com break, axe e
+regressão visual nos três tamanhos, console silencioso, firmware
+compilado e HIL nomeado como não aplicável sem bancada, nunca por
+improbabilidade.
